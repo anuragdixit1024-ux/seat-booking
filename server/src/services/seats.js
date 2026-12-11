@@ -8,6 +8,7 @@ export async function listEvents() {
     SELECT e.id, e.name, e.venue, e.starts_at,
            count(s.*) FILTER (WHERE s.status = 'available'
                               OR (s.status = 'held' AND s.hold_expires_at < now()))::int AS seats_left,
+           count(s.*)::int AS total_seats,
            min(s.price_paise)::int AS min_price_paise
     FROM events e JOIN seats s ON s.event_id = e.id
     GROUP BY e.id ORDER BY e.starts_at`);

@@ -49,6 +49,7 @@ export default function Checkout({ eventId, amountPaise }) {
       name: "SeatSync",
       description: "Event tickets",
       prefill: { name: checkout.name, email: checkout.email },
+      theme: { color: "#8b5cf6" },
       handler: async (response) => {
         try {
           await api("/payments/verify", { method: "POST", body: response });
@@ -60,7 +61,7 @@ export default function Checkout({ eventId, amountPaise }) {
     });
     rzp.on("payment.failed", () => {
       api("/payments/failed", { method: "POST", body: { orderId: checkout.orderId } }).catch(() => {});
-      setError("Payment failed. Your seats are still held, so you can try again.");
+      setError("Payment didn't go through. Your seats are still held, so you can try again.");
     });
     rzp.open();
   }
@@ -82,7 +83,7 @@ export default function Checkout({ eventId, amountPaise }) {
         await api("/payments/verify", { method: "POST", body: { orderId: checkout.orderId, paymentId } });
         goToBooking(bookingId);
       } else {
-        setError("Payment failed. Your seats are still held, so you can try again.");
+        setError("Payment didn't go through. Your seats are still held, so you can try again.");
         setMockOrder(null);
       }
     } catch (err) {
@@ -95,21 +96,35 @@ export default function Checkout({ eventId, amountPaise }) {
   return (
     <>
       <form className="checkout" onSubmit={submit}>
-        <input placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} required />
-        <input placeholder="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        <button className="primary" disabled={busy}>{busy ? "Please wait…" : `Pay ${rupees(amountPaise)}`}</button>
-        {error && <p className="error">{error}</p>}
+        <div className="field">
+          <label htmlFor="name">Full name</label>
+          <input id="name" autoComplete="name" placeholder="As on your ID" value={name} onChange={(e) => setName(e.target.value)} required />
+        </div>
+        <div className="field">
+          <label htmlFor="email">Email</label>
+          <input id="email" type="email" autoComplete="email" placeholder="Tickets are sent here" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        </div>
+        {error && <p className="alert error" role="alert">{error}</p>}
+        <button className="btn btn-primary btn-block" disabled={busy}>
+          {busy ? "Securing your seats…" : `Pay ${rupees(amountPaise)}`}
+        </button>
+        <p className="secure">🔒 Secure checkout · Test mode, no real charge</p>
       </form>
 
       {mockOrder && (
-        <div className="modal-backdrop">
+        <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="mock-title">
           <div className="modal">
-            <p className="badge">TEST MODE · Mock payment</p>
-            <h2>Pay {rupees(mockOrder.amountPaise)}</h2>
-            <p className="muted">No real money moves. Pick an outcome to simulate.</p>
+            <span className="badge">TEST MODE</span>
+            <p className="muted" id="mock-title">Mock payment gateway</p>
+            <p className="amount">{rupees(mockOrder.amountPaise)}</p>
+            <p className="subtle">No real money moves. Choose what the "bank" should do.</p>
             <div className="modal-actions">
-              <button className="primary" disabled={busy} onClick={() => finishMock("paid")}>Payment succeeds</button>
-              <button disabled={busy} onClick={() => finishMock("failed")}>Payment fails</button>
+              <button className="btn btn-primary btn-block" disabled={busy} onClick={() => finishMock("paid")} autoFocus>
+                ✓ Simulate successful payment
+              </button>
+              <button className="btn btn-block" disabled={busy} onClick={() => finishMock("failed")}>
+                Simulate failed payment
+              </button>
             </div>
           </div>
         </div>

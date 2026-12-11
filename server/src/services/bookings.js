@@ -150,7 +150,7 @@ export async function handleWebhook(rawBody, headers) {
 
 export async function getBooking({ bookingId, sessionId }) {
   const { rows } = await pool.query(
-    `SELECT b.id, b.status, b.amount_paise, b.customer_name, b.customer_email, b.paid_at,
+    `SELECT b.id, b.event_id, b.status, b.amount_paise, b.customer_name, b.customer_email, b.paid_at,
             e.name AS event_name, e.venue, e.starts_at,
             json_agg(json_build_object('row', s.row_label, 'number', s.seat_number)
                      ORDER BY s.row_label, s.seat_number) AS seats
