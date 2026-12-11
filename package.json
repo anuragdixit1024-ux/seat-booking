@@ -1,0 +1,16 @@
+{
+  "name": "seat-booking",
+  "private": true,
+  "description": "Realtime event seat booking with live seat holds and payments",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n db,api,web -c magenta,cyan,green \"npm run db -w server\" \"npm run dev -w server\" \"npm run dev -w client\"",
+    "test": "npm test -w server"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
